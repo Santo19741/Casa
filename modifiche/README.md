@@ -60,3 +60,39 @@ Tolto il vecchio tasto "Da comprare" di fianco alla ricerca: ora lo fa il numero
 
 Restano com'erano: le linguette Dispensa / Spesa / Usi, i colori, i tag
 finito/poco/scade/scaduto e tutto il resto.
+
+---
+
+## 15 dicembre 2026 - messa su internet
+
+Pubblicata come il Gestionale, stesso account GitHub (`Santo19741`).
+
+- Deposito: `https://github.com/Santo19741/Casa` (pubblico, ramo `main`).
+- Indirizzo da aprire sul telefono: **https://santo19741.github.io/Casa/**
+- Cartella da cui si pubblica: `C:\Users\sanan\Desktop\Progetti\Casa-git`.
+  Si lavora sempre in `Progetti\Casa`, poi si copiano i file li' dentro e si fa commit.
+- Non si pubblicano: `CLAUDE.md`, `test/`, `_pronto/` e le anteprime (`anteprima*.html`),
+  come dice il `.gitignore`.
+
+Sul telefono: aprire l'indirizzo con Chrome e "Aggiungi a schermata Home".
+Diventa un'icona come un'app normale e funziona anche senza internet.
+I dati restano dentro al telefono, non salgono su internet: quelli del computer
+e quelli del telefono sono due cose separate.
+
+---
+
+## 15 dicembre 2026 - salvare i dati in un file
+
+In fondo alla pagina **Usi** c'e' una parte nuova, "I tuoi dati":
+
+- **Salva su file**: tira fuori un file `casa-ANNO-MESE-GIORNO.json` con tutta la roba dentro.
+  Si tiene da parte, si manda via mail, si mette su Drive: come si vuole.
+- **Carica da file**: rimette dentro quel file. Prima chiede conferma dicendo quante cose
+  ci sono nel file e quante ce ne sono adesso, perche' **prendono il posto** di quelle di adesso,
+  non si aggiungono. Se e' andata male c'e' l'**Annulla** nel messaggino, come per il tasto Usato.
+- Se il file e' rotto o non e' un salvataggio di Casa lo dice e non tocca niente.
+
+Serve anche per passare i dati dal computer al telefono (e viceversa): sono due elenchi
+separati, l'unico modo per spostarli e' questo file.
+
+Alzata la versione della cache del service worker a `casa-v2`, cosi' sul telefono arriva la versione nuova.

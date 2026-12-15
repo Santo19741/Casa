@@ -1,6 +1,6 @@
 // Fa funzionare l'app anche senza internet.
 // Prova sempre prima la rete (cosi' gli aggiornamenti arrivano subito), altrimenti usa la copia salvata.
-const CACHE = 'casa-v1';
+const CACHE = 'casa-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', e => {

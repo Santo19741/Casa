@@ -91,6 +91,10 @@
   .kpi>div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
   .kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
   .kpi span{font-size:12.5px;color:var(--muted)}
+  .dati{padding:12px 13px 13px}
+  .dati p{margin:0 0 11px;font-size:13px;color:var(--muted);line-height:1.5}
+  .dati-b{display:flex;gap:8px}
+  .dati-b .btn{flex:1;padding:11px 10px;text-align:center}
   .barrow{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--hair)}
   .barrow:last-child{border-bottom:0}
   .barrow .nm{width:42%;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -179,6 +183,18 @@
     <div class="sect"><div class="sect-h"><h2>Per tipo</h2><span class="cnt">ultimi 30 giorni</span></div><div id="gruppi"></div></div>
     <div class="sect"><div class="sect-h"><h2>Quello che consumi di piu'</h2><span class="cnt">sempre</span></div><div id="top"></div></div>
     <div class="sect"><div class="sect-h"><h2>Fermo da piu' tempo</h2></div><div id="fermi"></div></div>
+    <div class="sect">
+      <div class="sect-h"><h2>I tuoi dati</h2><span class="cnt" id="datiCnt"></span></div>
+      <div class="dati">
+        <p>Stanno dentro a questo telefono: se pulisci il browser spariscono.
+           Salvali ogni tanto in un file, cosi' li tieni da parte e puoi portarli su un altro telefono.</p>
+        <div class="dati-b">
+          <button class="btn primary" id="btnSalvaFile">Salva su file</button>
+          <button class="btn" id="btnCaricaFile">Carica da file</button>
+        </div>
+        <input type="file" id="fileIn" accept="application/json,.json" hidden>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -630,7 +646,60 @@ function renderUsi(){
     : '<div class="vuoto">Niente da mostrare.</div>';
 }
 
-function render(){ renderDispensa(); renderSpesa(); renderUsi(); aggiornaListaGruppi(); }
+function render(){
+  renderDispensa(); renderSpesa(); renderUsi(); aggiornaListaGruppi();
+  document.getElementById('datiCnt').textContent = S.voci.length + (S.voci.length === 1 ? ' cosa' : ' cose');
+}
+
+/* ============ SALVARE E RIPRENDERE I DATI ============
+   Un file solo, che si puo' tenere da parte o passare a un altro telefono. */
+function esporta(){
+  const dati = { app:'casa', versione:1, salvato:new Date().toISOString(), voci:S.voci };
+  const url  = URL.createObjectURL(new Blob([JSON.stringify(dati, null, 1)], { type:'application/json' }));
+  const nome = 'casa-' + oggi() + '.json';
+  const a = document.createElement('a');
+  a.href = url; a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast('Salvato nel file ' + nome);
+}
+
+function importa(file){
+  const r = new FileReader();
+  r.onerror = () => alert('Non riesco a leggere questo file.');
+  r.onload = () => {
+    let d;
+    try { d = JSON.parse(r.result); } catch { alert('Questo file non va bene: non e\' un salvataggio di Casa.'); return; }
+    const elenco = Array.isArray(d) ? d : (d && Array.isArray(d.voci) ? d.voci : null);
+    if (!elenco) { alert('Questo file non va bene: non e\' un salvataggio di Casa.'); return; }
+    const buone = elenco.filter(v => v && typeof v.nome === 'string' && v.nome.trim());
+    if (!buone.length) { alert('In questo file non c\'e\' niente da caricare.'); return; }
+    if (!confirm('Nel file ci sono ' + buone.length + ' cose.\nPrendono il posto di quelle di adesso (' + S.voci.length + ').\n\nVai avanti?')) return;
+    const prima = JSON.stringify(S);
+    S.voci = buone.map(v => ({
+      id:     String(v.id || uid()),
+      nome:   String(v.nome).trim(),
+      cat:    CATS.some(c => c.id === v.cat) ? v.cat : 'cibo',
+      grp:    typeof v.grp === 'string' ? v.grp : '',
+      qta:    +v.qta || 0,
+      un:     String(v.un || 'pz'),
+      min:    +v.min || 0,
+      scad:   typeof v.scad === 'string' ? v.scad : '',
+      usi:    Array.isArray(v.usi) ? v.usi.filter(x => typeof x === 'string') : [],
+      creata: typeof v.creata === 'string' ? v.creata : oggi()
+    }));
+    save(); render();
+    toast('Caricate ' + S.voci.length + ' cose', 'Annulla', () => {
+      S = JSON.parse(prima); save(); render(); toast('Rimesso com\'era');
+    });
+  };
+  r.readAsText(file);
+}
+
+document.getElementById('btnSalvaFile').onclick = esporta;
+const fileIn = document.getElementById('fileIn');
+document.getElementById('btnCaricaFile').onclick = () => fileIn.click();
+fileIn.onchange = () => { if (fileIn.files[0]) importa(fileIn.files[0]); fileIn.value = ''; };
 
 function aggiornaListaGruppi(){
   const g = [...new Set(S.voci.map(v => (v.grp || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'it'));
