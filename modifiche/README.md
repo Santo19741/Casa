@@ -96,3 +96,12 @@ Serve anche per passare i dati dal computer al telefono (e viceversa): sono due 
 separati, l'unico modo per spostarli e' questo file.
 
 Alzata la versione della cache del service worker a `casa-v2`, cosi' sul telefono arriva la versione nuova.
+
+---
+
+## 15 dicembre 2026 - pulizia
+
+Buttate nel cestino le due anteprime (`anteprima.html` e `anteprima-grafica.html`): servivano
+solo per scegliere, l'app vera e' `index.html`. Se dovessero servire, stanno nel cestino di Windows.
+
+Le cartelle restano tutte: `Casa` e' quella su cui si lavora, `Casa-git` quella da cui si pubblica.
